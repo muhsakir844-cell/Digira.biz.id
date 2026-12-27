@@ -125,10 +125,16 @@ export function DigiraDataProvider({ children }: { children: React.ReactNode }) 
 
       if (settingsSnap.exists()) {
         const remote = settingsSnap.data() as SiteSettings;
+        const previousDefaultLogo =
+          '/assets/aistudio/file_000000003e8c8211a668c99b37cccc68_21f7a7db.png';
+        const resolvedLogoUrl =
+          !remote.logoUrl || remote.logoUrl === previousDefaultLogo
+            ? DEFAULT_SITE_SETTINGS.logoUrl
+            : remote.logoUrl;
         setSiteSettings({
           ...DEFAULT_SITE_SETTINGS,
           ...remote,
-          logoUrl: remote.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl,
+          logoUrl: resolvedLogoUrl,
         });
       }
 

@@ -21,6 +21,11 @@ import { DEFAULT_SITE_SETTINGS, PRODUCT_CATEGORIES } from '../data/seedData';
 import { useAuth } from '../context/AuthContext';
 import { useDigiraData } from '../context/DigiraDataContext';
 import { formatRupiah, formatTimestamp, sanitizeHttpUrl } from '../lib/firebase';
+import {
+  compressImageFile,
+  formatFileSize,
+  type UploadImageKind,
+} from '../lib/imageCompression';
 import type {
   Article,
   FaqItem,
@@ -125,9 +130,7 @@ export function AdminDashboardPage({
     setTimeout(() => setToast(null), 3500);
   };
 
-  const [uploadingKind, setUploadingKind] = useState<
-    'logo' | 'product' | 'article' | 'owner' | 'qris' | null
-  >(null);
+  const [uploadingKind, setUploadingKind] = useState<UploadImageKind | null>(null);
   const [downloadingSource, setDownloadingSource] = useState(false);
 
   const handleDownloadSourceCode = async () => {
@@ -170,7 +173,7 @@ export function AdminDashboardPage({
 
   const handleImageFileUpload = async (
     file: File | undefined,
-    kind: 'logo' | 'product' | 'article' | 'owner' | 'qris',
+    kind: UploadImageKind,
     onUploaded: (url: string) => void
   ) => {
     if (!file || !user) return;
@@ -178,18 +181,13 @@ export function AdminDashboardPage({
       showToast('Format file harus PNG, JPG, atau WebP.');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('Ukuran gambar maksimal 2 MB.');
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Ukuran gambar asli maksimal 10 MB.');
       return;
     }
     setUploadingKind(kind);
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-        reader.readAsDataURL(file);
-      });
+      const compressed = await compressImageFile(file, kind);
       const idToken = await user.getIdToken();
       const res = await fetch('/api/uploads/image', {
         method: 'POST',
@@ -199,8 +197,8 @@ export function AdminDashboardPage({
         },
         body: JSON.stringify({
           kind,
-          mimeType: file.type,
-          dataBase64: dataUrl,
+          mimeType: compressed.mimeType,
+          dataBase64: compressed.dataUrl,
         }),
       });
       const rawText = await res.text();
@@ -214,16 +212,30 @@ export function AdminDashboardPage({
         throw new Error(data.error || 'Gagal mengunggah gambar.');
       }
       onUploaded(data.url);
+
+      const savedPercent =
+        compressed.originalSize > 0
+          ? Math.max(
+              0,
+              Math.round((1 - compressed.compressedSize / compressed.originalSize) * 100)
+            )
+          : 0;
+      const sizeInfo = compressed.wasCompressed
+        ? ` (${formatFileSize(compressed.originalSize)} → ${formatFileSize(compressed.compressedSize)}${
+            savedPercent > 0 ? `, hemat ${savedPercent}%` : ''
+          })`
+        : ` (${formatFileSize(compressed.compressedSize)})`;
+
       showToast(
         kind === 'logo'
-          ? 'Logo berhasil diunggah. Klik "Simpan Pengaturan Website" untuk menerapkan.'
+          ? `Logo berhasil dioptimalkan & diunggah${sizeInfo}. Klik "Simpan Pengaturan Website" untuk menerapkan.`
           : kind === 'owner'
-            ? 'Foto profil pemilik berhasil diunggah. Klik "Simpan Pengaturan Website" untuk menyimpan.'
+            ? `Foto profil berhasil dioptimalkan & diunggah${sizeInfo}. Klik "Simpan Pengaturan Website" untuk menyimpan.`
             : kind === 'qris'
-              ? 'Gambar QRIS berhasil diunggah. Klik "Simpan Pengaturan Website" untuk menyimpan.'
+              ? `Gambar QRIS berhasil dioptimalkan & diunggah${sizeInfo}. Klik "Simpan Pengaturan Website" untuk menyimpan.`
               : kind === 'article'
-                ? 'Foto artikel berhasil diunggah.'
-                : 'Gambar produk berhasil diunggah.'
+                ? `Foto artikel berhasil dioptimalkan & diunggah${sizeInfo}.`
+                : `Gambar produk berhasil dioptimalkan & diunggah${sizeInfo}.`
       );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal mengunggah gambar.');
@@ -813,7 +825,9 @@ export function AdminDashboardPage({
                           }}
                         />
                       </label>
-                      <span className="text-[11px] text-slate-500">PNG/JPG/WebP maks. 2 MB</span>
+                      <span className="text-[11px] text-slate-500">
+                        PNG/JPG/WebP maks. 10 MB (otomatis dikompres ke WebP)
+                      </span>
                     </div>
                     <input
                       type="text"
@@ -1331,7 +1345,7 @@ export function AdminDashboardPage({
                       Logo Website (Header &amp; Footer)
                     </label>
                     <p className="text-xs text-slate-500">
-                      Unggah file PNG, JPG, atau WebP (maks. 2 MB) atau masukkan URL gambar logo.
+                      Unggah file PNG, JPG, atau WebP (maks. 10 MB, otomatis dikompres agar ringan) atau masukkan URL gambar logo.
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-center min-h-[52px]">
@@ -1810,7 +1824,7 @@ export function AdminDashboardPage({
                       Pengaturan Pembayaran QRIS
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Unggah gambar kode QRIS toko/bisnis Anda (PNG, JPG, WebP maks. 2 MB) agar pembeli dapat langsung memindai saat checkout.
+                      Unggah gambar kode QRIS toko/bisnis Anda (PNG, JPG, WebP maks. 10 MB, otomatis dikompres tetap tajam) agar pembeli dapat langsung memindai saat checkout.
                     </p>
                   </div>
                   {settingsDraft.qrisImageUrl && (
@@ -2132,7 +2146,7 @@ export function AdminDashboardPage({
                             Foto Sampul Artikel
                           </label>
                           <p className="text-xs text-slate-500">
-                            Unggah foto PNG, JPG, atau WebP (maks. 2 MB), tempel URL, atau pilih preset.
+                            Unggah foto PNG, JPG, atau WebP (maks. 10 MB, otomatis dikompres ke WebP), tempel URL, atau pilih preset.
                           </p>
                         </div>
                         {articleForm.imageUrl && (

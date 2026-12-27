@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Globe, Layers } from 'lucide-react';
 import { sanitizeHttpUrl } from '../lib/firebase';
 
 const DEFAULT_LOGO_PATH =
-  '/assets/aistudio/file_000000003e8c8211a668c99b37cccc68_21f7a7db.png';
+  '/assets/aistudio/IMG_20261211_070304_f251c391.png';
 
 export function BrandMark({
   brandName = 'DIGIRA',
@@ -19,6 +19,10 @@ export function BrandMark({
   const safeLogo = resolvedLogo ? sanitizeHttpUrl(resolvedLogo, '') : '';
   const textClass = variant === 'light' ? 'text-white' : 'text-slate-900';
 
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [safeLogo]);
+
   if (safeLogo && !logoFailed) {
     return (
       <span
@@ -31,7 +35,7 @@ export function BrandMark({
           alt={brandName}
           referrerPolicy="no-referrer"
           onError={() => setLogoFailed(true)}
-          className="h-11 sm:h-12 w-auto max-w-[190px] sm:max-w-[220px] object-contain"
+          className="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[210px] object-contain"
         />
       </span>
     );

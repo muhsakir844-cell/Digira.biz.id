@@ -66,7 +66,7 @@ export const CATEGORY_SUMMARIES: Record<
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'DIGIRA',
   tagline: 'Digital Solution for a Better Future',
-  logoUrl: '/assets/aistudio/file_000000003e8c8211a668c99b37cccc68_21f7a7db.png',
+  logoUrl: '/assets/aistudio/IMG_20261211_070304_f251c391.png',
   whatsapp: '6281234567890',
   email: 'halo@digira.biz.id',
   address: 'Jl. Teknologi Digital No. 88, Jakarta Selatan, Indonesia',
