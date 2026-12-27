@@ -125,12 +125,27 @@ export function DigiraDataProvider({ children }: { children: React.ReactNode }) 
 
       if (settingsSnap.exists()) {
         const remote = settingsSnap.data() as SiteSettings;
-        const previousDefaultLogo =
-          '/assets/aistudio/file_000000003e8c8211a668c99b37cccc68_21f7a7db.png';
-        const resolvedLogoUrl =
-          !remote.logoUrl || remote.logoUrl === previousDefaultLogo
-            ? DEFAULT_SITE_SETTINGS.logoUrl
-            : remote.logoUrl;
+        const candidateLogo = (remote.logoUrl || '').trim();
+        const isLegacyLogo =
+          !candidateLogo ||
+          candidateLogo.includes('file_000000003e8c8211a668c99b37cccc68');
+
+        let resolvedLogoUrl = isLegacyLogo
+          ? DEFAULT_SITE_SETTINGS.logoUrl
+          : candidateLogo;
+
+        if (!isLegacyLogo && resolvedLogoUrl.startsWith('/uploads/')) {
+          try {
+            const check = await fetch(resolvedLogoUrl, { method: 'HEAD' });
+            const contentType = (check.headers.get('content-type') || '').toLowerCase();
+            if (!check.ok || !contentType.startsWith('image/')) {
+              resolvedLogoUrl = DEFAULT_SITE_SETTINGS.logoUrl;
+            }
+          } catch {
+            resolvedLogoUrl = DEFAULT_SITE_SETTINGS.logoUrl;
+          }
+        }
+
         setSiteSettings({
           ...DEFAULT_SITE_SETTINGS,
           ...remote,

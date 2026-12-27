@@ -195,7 +195,9 @@ async function startServer() {
 
   const uploadDir = path.resolve(__dirname, 'public', 'uploads');
   fs.mkdirSync(uploadDir, { recursive: true });
-  app.use('/uploads', express.static(uploadDir, { maxAge: '30d', immutable: true }));
+  app.use('/uploads', express.static(uploadDir, { maxAge: '30d', immutable: true }), (_req, res) => {
+    res.status(404).end();
+  });
 
   let firebaseApiKey = '';
   try {

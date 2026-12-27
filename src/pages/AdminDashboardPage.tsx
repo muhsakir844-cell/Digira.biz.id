@@ -1350,10 +1350,19 @@ export function AdminDashboardPage({
                   </div>
                   <div className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-center min-h-[52px]">
                     <img
+                      key={settingsDraft.logoUrl || 'default-logo'}
                       src={sanitizeHttpUrl(
-                        settingsDraft.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl
+                        settingsDraft.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl,
+                        DEFAULT_SITE_SETTINGS.logoUrl
                       )}
                       alt="Preview Logo DIGIRA"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.dataset.fallbackApplied) {
+                          img.dataset.fallbackApplied = '1';
+                          img.src = DEFAULT_SITE_SETTINGS.logoUrl;
+                        }
+                      }}
                       className="h-10 w-auto max-w-[180px] object-contain"
                     />
                   </div>

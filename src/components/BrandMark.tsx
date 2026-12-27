@@ -4,6 +4,7 @@ import { sanitizeHttpUrl } from '../lib/firebase';
 
 const DEFAULT_LOGO_PATH =
   '/assets/aistudio/IMG_20261211_070304_f251c391.png';
+const LEGACY_LOGO_TOKEN = 'file_000000003e8c8211a668c99b37cccc68';
 
 export function BrandMark({
   brandName = 'DIGIRA',
@@ -14,16 +15,24 @@ export function BrandMark({
   logoUrl?: string;
   variant?: 'dark' | 'light';
 }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  const resolvedLogo = logoUrl || DEFAULT_LOGO_PATH;
-  const safeLogo = resolvedLogo ? sanitizeHttpUrl(resolvedLogo, '') : '';
+  const [failedSrcs, setFailedSrcs] = useState<string[]>([]);
+  const trimmedLogo = (logoUrl || '').trim();
+  const safeCustomLogo =
+    trimmedLogo && !trimmedLogo.includes(LEGACY_LOGO_TOKEN)
+      ? sanitizeHttpUrl(trimmedLogo, '')
+      : '';
+  const candidates =
+    safeCustomLogo && safeCustomLogo !== DEFAULT_LOGO_PATH
+      ? [safeCustomLogo, DEFAULT_LOGO_PATH]
+      : [DEFAULT_LOGO_PATH];
+  const activeLogo = candidates.find((src) => !failedSrcs.includes(src)) || '';
   const textClass = variant === 'light' ? 'text-white' : 'text-slate-900';
 
   useEffect(() => {
-    setLogoFailed(false);
-  }, [safeLogo]);
+    setFailedSrcs([]);
+  }, [safeCustomLogo]);
 
-  if (safeLogo && !logoFailed) {
+  if (activeLogo) {
     return (
       <span
         className={`inline-flex items-center whitespace-nowrap shrink-0 ${
@@ -31,10 +40,14 @@ export function BrandMark({
         }`}
       >
         <img
-          src={safeLogo}
+          src={activeLogo}
           alt={brandName}
           referrerPolicy="no-referrer"
-          onError={() => setLogoFailed(true)}
+          onError={() =>
+            setFailedSrcs((prev) =>
+              prev.includes(activeLogo) ? prev : [...prev, activeLogo]
+            )
+          }
           className="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[210px] object-contain"
         />
       </span>
