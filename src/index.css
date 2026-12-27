@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@theme {
+  --color-blue-50: #eef6ff;
+  --color-blue-100: #d9ecff;
+  --color-blue-200: #b5daff;
+  --color-blue-300: #7ec0ff;
+  --color-blue-400: #3a9eff;
+  --color-blue-500: #0a82f5;
+  --color-blue-600: #0066d6;
+  --color-blue-700: #0050b8;
+  --color-blue-800: #003a91;
+  --color-blue-900: #00286b;
+  --color-blue-950: #001c4d;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;

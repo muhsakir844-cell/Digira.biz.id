@@ -64,7 +64,7 @@ export function BrandMark({
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="32" height="32" rx="8" fill="#0A192F" />
+        <rect width="32" height="32" rx="8" fill="#004AB5" />
         <path
           d="M9 9.5H16.5C20.366 9.5 23.5 12.634 23.5 16.5C23.5 20.366 20.366 23.5 16.5 23.5H9V9.5Z"
           stroke="#FFFFFF"
@@ -113,7 +113,7 @@ export function ProductVisual({
   // Polished browser-mockup fallback (Zero-Broken-Image Policy)
   return (
     <div
-      className={`relative overflow-hidden bg-gradient-to-br from-[#0A192F] via-[#132C54] to-[#1D4ED8] p-5 flex flex-col justify-between ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-br from-[#002466] via-[#004AB5] to-[#007CE8] p-5 flex flex-col justify-between ${className}`}
     >
       <div className="flex items-center justify-between border-b border-white/15 pb-3">
         <div className="flex items-center gap-1.5">

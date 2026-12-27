@@ -47,14 +47,14 @@ export function DemoPreviewPage({ slug, onNavigate }: DemoPreviewPageProps) {
       />
 
       {/* Demo Control Toolbar */}
-      <div className="bg-[#0A192F] text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800">
+      <div className="bg-[#00205B] text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4 border-b border-blue-900">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display font-bold text-sm text-orange-400">DIGIRA DEMO</span>
-          <span className="text-slate-400">|</span>
+          <span className="font-display font-bold text-sm text-orange-300">DIGIRA DEMO</span>
+          <span className="text-blue-300">|</span>
           <span className="text-sm font-medium truncate">{product.name}</span>
         </div>
 
-        <div className="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
+        <div className="flex items-center gap-1 bg-blue-900/70 p-1 rounded-lg">
           <button
             type="button"
             onClick={() => setViewport('desktop')}
@@ -135,8 +135,8 @@ export function DemoPreviewPage({ slug, onNavigate }: DemoPreviewPageProps) {
           {/* Demo Body */}
           {activeTab === 'beranda' && (
             <div className="p-6 sm:p-10 space-y-8">
-              <div className="bg-gradient-to-r from-[#0A192F] to-blue-800 text-white rounded-xl p-8">
-                <p className="text-xs text-orange-400 font-semibold mb-2">
+              <div className="bg-gradient-to-r from-[#002466] via-[#004AB5] to-[#0075E3] text-white rounded-xl p-8">
+                <p className="text-xs text-orange-300 font-semibold mb-2">
                   Portal Resmi &middot; Terakreditasi &amp; Terpercaya
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold mb-3">

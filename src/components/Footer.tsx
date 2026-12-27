@@ -17,7 +17,7 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#0A192F] text-slate-300 border-t border-slate-800 no-print">
+    <footer className="bg-gradient-to-b from-[#002466] to-[#001B4D] text-blue-100 border-t border-blue-800/60 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
@@ -27,8 +27,8 @@ export function Footer({ onNavigate }: FooterProps) {
               logoUrl={siteSettings.logoUrl}
               variant="light"
             />
-            <p className="text-sm font-medium text-orange-400">{siteSettings.tagline}</p>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="text-sm font-medium text-orange-300">{siteSettings.tagline}</p>
+            <p className="text-sm text-blue-200/85 leading-relaxed">
               Solusi digital profesional untuk pembuatan website sekolah, madrasah, desa,
               company profile, template website siap pakai, dan sistem informasi digital di Indonesia.
             </p>
@@ -121,9 +121,9 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Kontak Resmi */}
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Hubungi DIGIRA</h3>
-            <ul className="space-y-3 text-sm text-slate-400">
+            <ul className="space-y-3 text-sm text-blue-200/85">
               <li className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-orange-400 mt-0.5 shrink-0" />
+                <Phone className="h-4 w-4 text-orange-300 mt-0.5 shrink-0" />
                 <a
                   href={`https://wa.me/${siteSettings.whatsapp.replace(/\D/g, '')}`}
                   target="_blank"
@@ -134,17 +134,17 @@ export function Footer({ onNavigate }: FooterProps) {
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Mail className="h-4 w-4 text-orange-400 mt-0.5 shrink-0" />
+                <Mail className="h-4 w-4 text-orange-300 mt-0.5 shrink-0" />
                 <a href={`mailto:${siteSettings.email}`} className="hover:text-white transition-colors">
                   {siteSettings.email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-orange-400 mt-0.5 shrink-0" />
+                <MapPin className="h-4 w-4 text-orange-300 mt-0.5 shrink-0" />
                 <span>{siteSettings.address}</span>
               </li>
             </ul>
-            <div className="mt-5 flex items-center gap-4 text-xs text-slate-400">
+            <div className="mt-5 flex items-center gap-4 text-xs text-blue-200/80">
               {siteSettings.instagram && (
                 <a
                   href={sanitizeHttpUrl(siteSettings.instagram)}
@@ -177,7 +177,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-12 pt-6 border-t border-blue-800/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200/80">
           <p>&copy; {new Date().getFullYear()} {siteSettings.brandName} (digira.biz.id). Hak cipta dilindungi.</p>
           <div className="flex items-center gap-5">
             <a href="/dashboard" onClick={(e) => handleLink(e, '/dashboard')} className="hover:text-white transition-colors">

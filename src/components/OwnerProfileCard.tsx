@@ -54,7 +54,7 @@ export function OwnerProfileCard({
   ) : (
     <div
       aria-hidden="true"
-      className={`${avatarSize} rounded-full bg-[#0A192F] text-white font-display font-bold flex items-center justify-center shrink-0 tracking-wide`}
+      className={`${avatarSize} rounded-full bg-gradient-to-br from-[#002B73] to-[#0075E3] text-white font-display font-bold flex items-center justify-center shrink-0 tracking-wide`}
     >
       {initials}
     </div>

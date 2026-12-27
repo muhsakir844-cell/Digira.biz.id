@@ -468,9 +468,9 @@ export function AdminDashboardPage({
       />
 
       {/* Sidebar */}
-      <aside className="lg:w-64 bg-[#0A192F] text-slate-200 shrink-0 no-print">
-        <div className="p-5 border-b border-slate-800">
-          <div className="text-xs font-semibold text-orange-400">Admin Console</div>
+      <aside className="lg:w-64 bg-gradient-to-b from-[#002466] to-[#001B4D] text-blue-100 shrink-0 no-print">
+        <div className="p-5 border-b border-blue-800/60">
+          <div className="text-xs font-semibold text-orange-300">Admin Console</div>
           <div className="font-display text-lg font-bold text-white mt-0.5">DIGIRA Control</div>
         </div>
         <nav className="p-3 space-y-1 flex lg:flex-col overflow-x-auto">
@@ -484,8 +484,8 @@ export function AdminDashboardPage({
                 onClick={() => setSection(item.id)}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-blue-700 text-white font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-blue-600 text-white font-semibold'
+                    : 'text-blue-100/85 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />

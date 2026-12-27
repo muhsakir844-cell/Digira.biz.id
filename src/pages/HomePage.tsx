@@ -116,11 +116,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
       />
 
       {/* B. HERO SECTION */}
-      <section className="relative bg-gradient-to-b from-[#0A192F] via-[#0F2444] to-[#132F5C] text-white overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#002466] via-[#004AB5] to-[#0075E3] text-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-xs sm:text-sm font-medium text-orange-400 tracking-wide mb-4">
+              <p className="text-xs sm:text-sm font-medium text-orange-300 tracking-wide mb-4">
                 digira.biz.id &middot; {siteSettings.tagline}
               </p>
               <h1
@@ -129,7 +129,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               >
                 Bangun Identitas Digital Profesional Bersama DIGIRA
               </h1>
-              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mb-8">
+              <p className="text-base sm:text-lg text-blue-50 leading-relaxed max-w-2xl mb-8">
                 Temukan solusi website modern untuk sekolah, madrasah, desa, perusahaan, dan
                 berbagai kebutuhan bisnis Anda. Pilih desain, lihat demo, dan pesan website impian
                 Anda dengan mudah.
@@ -163,8 +163,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A192F]/95 via-[#0A192F]/60 to-transparent p-5">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-200">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#001D52]/95 via-[#002B73]/60 to-transparent p-5">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-blue-100">
                     <span className="font-semibold text-white">Multi-Perangkat</span>
                     <span aria-hidden="true">&middot;</span>
                     <span>Laptop, Tablet &amp; Smartphone</span>
@@ -177,19 +177,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           {/* 4-column summary strip below Hero split */}
-          <div className="mt-12 pt-8 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <div className="mt-12 pt-8 border-t border-white/20 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {HERO_STATS.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={stat.label}
-                  className="bg-white/[0.06] hover:bg-white/[0.09] border border-white/12 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors"
+                  className="bg-white/[0.10] hover:bg-white/[0.15] border border-white/20 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="font-display tabular-nums text-xl sm:text-2xl lg:text-[28px] font-extrabold text-white tracking-tight whitespace-nowrap">
                       {stat.value}
                     </div>
-                    <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg bg-orange-500/15 border border-orange-400/25 text-orange-400 flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg bg-orange-500/25 border border-orange-300/35 text-orange-200 flex items-center justify-center shrink-0">
                       <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                   </div>
@@ -197,7 +197,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <div className="text-xs sm:text-sm font-semibold text-white">
                       {stat.label}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] sm:text-xs text-blue-100 mt-0.5 leading-relaxed">
                       {stat.desc}
                     </p>
                   </div>
@@ -399,9 +399,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* CTA FINAL */}
-      <section className="py-16 bg-[#0A192F] text-white">
+      <section className="py-16 bg-gradient-to-r from-[#002466] via-[#0047AD] to-[#0068D6] text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-orange-400 mb-3">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-orange-300 mb-3">
             <ShieldCheck className="h-4 w-4" />
             <span>Garansi Keamanan &amp; Konsultasi Gratis</span>
           </div>
@@ -411,7 +411,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           >
             Siap Meluncurkan Website Profesional untuk Lembaga atau Bisnis Anda?
           </h2>
-          <p className="text-slate-300 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
+          <p className="text-blue-50 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
             Pilih paket di katalog atau diskusikan kebutuhan sistem informasi custom Anda bersama
             tim konsultan teknis DIGIRA.
           </p>

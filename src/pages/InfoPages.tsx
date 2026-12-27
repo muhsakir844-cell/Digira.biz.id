@@ -80,12 +80,12 @@ export function ServicesPage({ onNavigate }: PageProps) {
           })}
         </div>
 
-        <div className="bg-[#0A192F] text-white rounded-2xl p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="bg-gradient-to-r from-[#002466] via-[#0047AD] to-[#0068D6] text-white rounded-2xl p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl font-bold mb-2">
               Butuh Pengembangan Website atau Aplikasi Custom?
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-blue-100 leading-relaxed">
               Diskusikan kebutuhan modul khusus yayasan, integrasi API, atau sistem informasi
               internal bersama tim engineer DIGIRA.
             </p>
@@ -383,35 +383,35 @@ export function ContactPage({ onNavigate: _onNavigate }: PageProps) {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-[#0A192F] text-white rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="bg-gradient-to-br from-[#002466] via-[#0047AD] to-[#0068D6] text-white rounded-2xl p-6 sm:p-8 space-y-6">
               <div>
                 <h2 className="font-display text-xl font-bold mb-2">Kontak Langsung</h2>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-blue-100">
                   Tim konsultan kami siap merespons pada jam kerja Senin–Sabtu, 08.00–17.00 WIB.
                 </p>
               </div>
               <div className="space-y-4 text-sm">
                 <div className="flex items-start gap-3">
-                  <Phone className="h-4 w-4 text-orange-400 mt-1 shrink-0" />
+                  <Phone className="h-4 w-4 text-orange-300 mt-1 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-400">WhatsApp Resmi</div>
+                    <div className="text-xs text-blue-200">WhatsApp Resmi</div>
                     <div className="font-mono font-semibold">
                       +{siteSettings.whatsapp.replace(/\D/g, '')}
                     </div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 text-orange-400 mt-1 shrink-0" />
+                  <Mail className="h-4 w-4 text-orange-300 mt-1 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-400">Email</div>
+                    <div className="text-xs text-blue-200">Email</div>
                     <div>{siteSettings.email}</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-4 w-4 text-orange-400 mt-1 shrink-0" />
+                  <MapPin className="h-4 w-4 text-orange-300 mt-1 shrink-0" />
                   <div>
-                    <div className="text-xs text-slate-400">Kantor</div>
-                    <div className="text-slate-200">{siteSettings.address}</div>
+                    <div className="text-xs text-blue-200">Kantor</div>
+                    <div className="text-blue-50">{siteSettings.address}</div>
                   </div>
                 </div>
               </div>
