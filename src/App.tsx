@@ -44,7 +44,8 @@ function DigiraRouter() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const [pathname, searchStr = ''] = locationUrl.split('?');
+  const [rawPathname, searchStr = ''] = locationUrl.split('?');
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const searchParams = new URLSearchParams(searchStr);
 
   // Fullscreen standalone Demo mode (/demo/:slug)
