@@ -1,0 +1,6 @@
+{
+  "name": "DIGIRA — Digital Solution for a Better Future",
+  "description": "Platform resmi DIGIRA (digira.biz.id) untuk jasa pembuatan website sekolah, madrasah, desa, company profile, template website siap pakai, dan sistem informasi digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
