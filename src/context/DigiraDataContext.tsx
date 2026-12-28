@@ -363,43 +363,133 @@ export function DigiraDataProvider({ children }: { children: React.ReactNode }) 
   const saveProduct = async (product: Product, isNew: boolean) => {
     if (!isAdmin) throw new Error('Akses ditolak.');
     const docRef = doc(db, 'products', product.id);
-    const cleanProduct = {
+    const safePrice = Number.isFinite(Number(product.price))
+      ? Math.min(500000000, Math.max(0, Math.round(Number(product.price))))
+      : 0;
+    const rawOriginal = Number(product.originalPrice);
+    const safeOriginalPrice = Number.isFinite(rawOriginal) && rawOriginal > 0
+      ? Math.min(500000000, Math.max(0, Math.round(rawOriginal)))
+      : safePrice;
+    const safeSalesCount = Number.isFinite(Number(product.salesCount))
+      ? Math.max(0, Math.round(Number(product.salesCount)))
+      : 0;
+    const safeSlug = product.slug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)/g, '')
+      .slice(0, 140);
+    const safeName = product.name.trim().slice(0, 160);
+    const safeShortDesc = product.shortDesc.trim().slice(0, 320);
+    const safeFullDesc = product.fullDesc.trim().slice(0, 5000);
+    const safeImageUrl = (product.imageUrl || '').trim().slice(0, 500);
+    const safeGallery = (product.gallery || [])
+      .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+      .map((u) => u.trim().slice(0, 500))
+      .slice(0, 6);
+    const safeFeatures = (product.features || [])
+      .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      .map((s) => s.trim())
+      .slice(0, 20);
+    const safeTechStack = (product.techStack || [])
+      .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      .map((s) => s.trim())
+      .slice(0, 12);
+    const safeHighlights = (product.highlights || [])
+      .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      .map((s) => s.trim())
+      .slice(0, 10);
+    const safePackages = (product.packages || [])
+      .filter((pkg) => pkg && typeof pkg === 'object' && typeof pkg.name === 'string')
+      .slice(0, 4)
+      .map((pkg, idx) => ({
+        ...pkg,
+        price:
+          idx === 0
+            ? safePrice
+            : Number.isFinite(Number(pkg.price))
+              ? Math.min(500000000, Math.max(0, Math.round(Number(pkg.price))))
+              : safePrice,
+      }));
+    const safeFaqs = (product.faqs || [])
+      .filter((faq) => faq && typeof faq === 'object')
+      .slice(0, 10);
+
+    const basePayload = {
       id: product.id,
-      slug: product.slug.slice(0, 140),
-      name: product.name.slice(0, 160),
+      slug: safeSlug,
+      name: safeName,
       category: product.category,
-      shortDesc: product.shortDesc.slice(0, 320),
-      fullDesc: product.fullDesc.slice(0, 5000),
-      price: Math.max(0, Math.round(product.price)),
-      originalPrice: Math.max(0, Math.round(product.originalPrice || product.price)),
+      shortDesc: safeShortDesc,
+      fullDesc: safeFullDesc,
+      price: safePrice,
+      originalPrice: safeOriginalPrice,
       label: product.label || '',
       status: product.status,
-      imageUrl: (product.imageUrl || '').slice(0, 500),
-      gallery: (product.gallery || []).slice(0, 6),
-      demoUrl: (product.demoUrl || '').slice(0, 500),
-      features: (product.features || []).slice(0, 20),
-      techStack: (product.techStack || []).slice(0, 12),
-      highlights: (product.highlights || []).slice(0, 10),
-      serviceInfo: (product.serviceInfo || '').slice(0, 1500),
-      faqs: (product.faqs || []).slice(0, 10),
-      packages: (product.packages || []).slice(0, 4),
-      seoTitle: (product.seoTitle || product.name).slice(0, 160),
-      seoDescription: (product.seoDescription || product.shortDesc).slice(0, 320),
-      seoKeywords: (product.seoKeywords || '').slice(0, 320),
-      salesCount: Math.max(0, Number(product.salesCount || 0)),
+      imageUrl: safeImageUrl,
+      gallery: safeGallery,
+      demoUrl: (product.demoUrl || '').trim().slice(0, 500),
+      features: safeFeatures,
+      techStack: safeTechStack,
+      highlights: safeHighlights,
+      serviceInfo: (product.serviceInfo || '').trim().slice(0, 1500),
+      faqs: safeFaqs,
+      packages: safePackages,
+      seoTitle: (product.seoTitle || safeName).trim().slice(0, 160),
+      seoDescription: (product.seoDescription || safeShortDesc).trim().slice(0, 320),
+      seoKeywords: (product.seoKeywords || '').trim().slice(0, 320),
+      salesCount: safeSalesCount,
       updatedAt: serverTimestamp(),
-      ...(isNew ? { createdAt: serverTimestamp() } : {}),
     };
 
     try {
-      if (isNew) {
-        await setDoc(docRef, cleanProduct);
+      if (!isCatalogSeeded) {
+        const batch = writeBatch(db);
+        let matchedSeed = false;
+        for (const seed of SEED_PRODUCTS) {
+          if (seed.id === product.id) {
+            matchedSeed = true;
+            batch.set(doc(db, 'products', seed.id), {
+              ...basePayload,
+              createdAt: serverTimestamp(),
+            });
+          } else {
+            batch.set(doc(db, 'products', seed.id), {
+              ...seed,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          }
+        }
+        if (!matchedSeed) {
+          batch.set(docRef, {
+            ...basePayload,
+            createdAt: serverTimestamp(),
+          });
+        }
+        await batch.commit();
+      } else if (isNew) {
+        await setDoc(docRef, {
+          ...basePayload,
+          createdAt: serverTimestamp(),
+        });
       } else {
-        await updateDoc(docRef, cleanProduct);
+        const existingSnap = await getDoc(docRef);
+        if (!existingSnap.exists()) {
+          await setDoc(docRef, {
+            ...basePayload,
+            createdAt: serverTimestamp(),
+          });
+        } else {
+          await updateDoc(docRef, basePayload);
+        }
       }
       await refreshPublicData();
     } catch (err) {
-      handleFirestoreError(err, isNew ? OperationType.CREATE : OperationType.UPDATE, `products/${product.id}`);
+      handleFirestoreError(
+        err,
+        isNew ? OperationType.CREATE : OperationType.UPDATE,
+        `products/${product.id}`
+      );
     }
   };
 

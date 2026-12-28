@@ -268,10 +268,13 @@ export function AdminDashboardPage({
   const [isNewProduct, setIsNewProduct] = useState(false);
   const [featuresText, setFeaturesText] = useState('');
   const [techText, setTechText] = useState('');
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [productFormError, setProductFormError] = useState<string | null>(null);
 
   const startNewProduct = () => {
     const id = `prod-${Date.now()}`;
     setIsNewProduct(true);
+    setProductFormError(null);
     setEditingProduct({
       id,
       slug: `website-baru-${Date.now().toString().slice(-4)}`,
@@ -305,20 +308,53 @@ export function AdminDashboardPage({
 
   const startEditProduct = (p: Product) => {
     setIsNewProduct(false);
+    setProductFormError(null);
     setEditingProduct({ ...p });
     setFeaturesText((p.features || []).join('\n'));
     setTechText((p.techStack || []).join(', '));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingProduct) return;
+    if (!editingProduct || savingProduct) return;
+    setProductFormError(null);
+
+    const cleanedSlug = editingProduct.slug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const cleanedName = editingProduct.name.trim();
+    const cleanedShortDesc = editingProduct.shortDesc.trim();
+    const cleanedFullDesc = editingProduct.fullDesc.trim();
+
+    if (cleanedName.length < 3) {
+      setProductFormError('Nama produk minimal 3 karakter.');
+      return;
+    }
+    if (cleanedSlug.length < 2) {
+      setProductFormError('Slug URL SEO minimal 2 karakter (huruf, angka, atau tanda strip).');
+      return;
+    }
+    if (!Number.isFinite(editingProduct.price) || editingProduct.price < 0) {
+      setProductFormError('Harga produk harus berupa angka valid minimal 0.');
+      return;
+    }
+    if (cleanedShortDesc.length < 10) {
+      setProductFormError('Deskripsi singkat minimal 10 karakter.');
+      return;
+    }
+    if (cleanedFullDesc.length < 20) {
+      setProductFormError('Deskripsi lengkap minimal 20 karakter.');
+      return;
+    }
+
     const updated: Product = {
       ...editingProduct,
-      slug: editingProduct.slug
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/(^-|-$)/g, ''),
+      name: cleanedName,
+      slug: cleanedSlug,
+      shortDesc: cleanedShortDesc,
+      fullDesc: cleanedFullDesc,
       features: featuresText
         .split('\n')
         .map((s) => s.trim())
@@ -341,9 +377,25 @@ export function AdminDashboardPage({
               },
             ],
     };
-    await saveProduct(updated, isNewProduct);
-    setEditingProduct(null);
-    showToast('Produk berhasil disimpan ke Firestore.');
+
+    setSavingProduct(true);
+    try {
+      await saveProduct(updated, isNewProduct);
+      setEditingProduct(null);
+      showToast('Produk berhasil disimpan.');
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : '';
+      let detail = 'Gagal menyimpan perubahan produk ke database.';
+      if (raw.includes('permission-denied') || raw.includes('insufficient permissions')) {
+        detail = 'Izin penyimpanan ditolak oleh database. Pastikan Anda login dengan akun admin terverifikasi.';
+      } else if (raw.includes('invalid-argument')) {
+        detail = 'Ada isian produk yang tidak sesuai format database. Periksa kembali panjang teks, harga, dan URL.';
+      }
+      setProductFormError(detail);
+      showToast(detail);
+    } finally {
+      setSavingProduct(false);
+    }
   };
 
   // Order Detail State
@@ -681,12 +733,21 @@ export function AdminDashboardPage({
                   </h2>
                   <button
                     type="button"
-                    onClick={() => setEditingProduct(null)}
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setProductFormError(null);
+                    }}
                     className="text-xs font-semibold text-slate-500 hover:text-slate-900"
                   >
                     Batal
                   </button>
                 </div>
+
+                {productFormError && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                    {productFormError}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
@@ -696,6 +757,8 @@ export function AdminDashboardPage({
                     <input
                       type="text"
                       required
+                      minLength={3}
+                      maxLength={160}
                       value={editingProduct.name}
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, name: e.target.value })
@@ -710,6 +773,8 @@ export function AdminDashboardPage({
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={140}
                       value={editingProduct.slug}
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, slug: e.target.value })
@@ -746,11 +811,13 @@ export function AdminDashboardPage({
                     <input
                       type="number"
                       required
-                      value={editingProduct.price}
+                      min={0}
+                      max={500000000}
+                      value={Number.isFinite(editingProduct.price) ? editingProduct.price : ''}
                       onChange={(e) =>
                         setEditingProduct({
                           ...editingProduct,
-                          price: Number(e.target.value),
+                          price: e.target.value === '' ? 0 : Number(e.target.value),
                         })
                       }
                       className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg"
@@ -878,6 +945,7 @@ export function AdminDashboardPage({
                     type="text"
                     required
                     minLength={10}
+                    maxLength={320}
                     value={editingProduct.shortDesc}
                     onChange={(e) =>
                       setEditingProduct({ ...editingProduct, shortDesc: e.target.value })
@@ -894,6 +962,7 @@ export function AdminDashboardPage({
                     rows={3}
                     required
                     minLength={20}
+                    maxLength={5000}
                     value={editingProduct.fullDesc}
                     onChange={(e) =>
                       setEditingProduct({ ...editingProduct, fullDesc: e.target.value })
@@ -961,9 +1030,10 @@ export function AdminDashboardPage({
                 <div className="flex justify-end gap-3 pt-2">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-lg"
+                    disabled={savingProduct}
+                    className="px-5 py-2.5 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg"
                   >
-                    Simpan Produk
+                    {savingProduct ? 'Menyimpan...' : 'Simpan Produk'}
                   </button>
                 </div>
               </form>
