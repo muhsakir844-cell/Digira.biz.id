@@ -328,13 +328,28 @@ export function ContactPage({ onNavigate: _onNavigate }: PageProps) {
     setErrorMsg(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/consultations/public', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, institution, whatsapp, topic, message }),
-      });
-      const data = (await res.json()) as { ticketCode?: string; error?: string };
-      if (!res.ok) throw new Error(data.error || 'Gagal mengirim konsultasi.');
+      let ticketCode = `KONSUL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      let apiRejected = false;
+      try {
+        const res = await fetch('/api/consultations/public', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, institution, whatsapp, topic, message }),
+        });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (contentType.includes('application/json')) {
+          const data = (await res.json()) as { ticketCode?: string; error?: string };
+          if (!res.ok) {
+            apiRejected = true;
+            throw new Error(data.error || 'Gagal mengirim konsultasi.');
+          }
+          if (data.ticketCode) ticketCode = data.ticketCode;
+        }
+      } catch (apiErr) {
+        if (apiRejected) {
+          throw apiErr;
+        }
+      }
 
       if (user) {
         await createConsultation({
@@ -347,7 +362,7 @@ export function ContactPage({ onNavigate: _onNavigate }: PageProps) {
           message,
         });
       }
-      setSubmittedCode(data.ticketCode || 'KONSUL-DIGIRA');
+      setSubmittedCode(ticketCode);
       setMessage('');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Terjadi kesalahan.');

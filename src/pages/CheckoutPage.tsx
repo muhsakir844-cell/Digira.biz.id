@@ -32,7 +32,7 @@ interface PaymentSessionResponse {
   status: 'Menunggu Pembayaran' | 'Pembayaran Berhasil' | 'Dibatalkan';
   verified: boolean;
   reference: string;
-  mode: 'live_gateway' | 'sandbox_gateway' | 'bank_transfer' | 'qris';
+  mode: 'live_gateway' | 'sandbox_gateway' | 'bank_transfer' | 'qris' | 'manual_fallback';
   redirectUrl?: string | null;
   verifiedAt?: string;
   verificationSignature?: string;
@@ -167,26 +167,68 @@ export function CheckoutPage({
 
     setSubmitting(true);
     try {
-      const paymentRes = await fetch('/api/payments/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const shortCode = invoicePreview.replace('INV-DIGIRA-', '');
+      let sessionData: PaymentSessionResponse;
+
+      if (paymentMethod === 'qris' || paymentMethod === 'bank_transfer') {
+        sessionData = {
           invoiceCode: invoicePreview,
           amount: activePackage.price,
-          paymentMethod,
-          customer: {
-            name: fullName.trim(),
-            email: email.trim(),
-            whatsapp: whatsapp.trim(),
-          },
-          productName: selectedProduct.name,
-          packageName: activePackage.name,
-        }),
-      });
+          gateway: paymentMethod,
+          status: 'Menunggu Pembayaran',
+          verified: false,
+          reference: `${paymentMethod === 'qris' ? 'QRIS' : 'TRF'}-${shortCode}`,
+          mode: paymentMethod,
+          redirectUrl: null,
+        };
+      } else {
+        let fetchedSession: PaymentSessionResponse | null = null;
+        let apiRejected = false;
+        try {
+          const paymentRes = await fetch('/api/payments/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              invoiceCode: invoicePreview,
+              amount: activePackage.price,
+              paymentMethod,
+              customer: {
+                name: fullName.trim(),
+                email: email.trim(),
+                whatsapp: whatsapp.trim(),
+              },
+              productName: selectedProduct.name,
+              packageName: activePackage.name,
+            }),
+          });
 
-      const sessionData = (await paymentRes.json()) as PaymentSessionResponse & { error?: string };
-      if (!paymentRes.ok) {
-        throw new Error(sessionData.error || 'Gagal membuat sesi pembayaran.');
+          const contentType = (paymentRes.headers.get('content-type') || '').toLowerCase();
+          if (contentType.includes('application/json')) {
+            const parsed = (await paymentRes.json()) as PaymentSessionResponse & {
+              error?: string;
+            };
+            if (!paymentRes.ok) {
+              apiRejected = true;
+              throw new Error(parsed.error || 'Gagal membuat sesi pembayaran.');
+            }
+            fetchedSession = parsed;
+          }
+        } catch (apiErr) {
+          if (apiRejected) {
+            throw apiErr;
+          }
+        }
+
+        sessionData = fetchedSession || {
+          invoiceCode: invoicePreview,
+          amount: activePackage.price,
+          gateway: paymentMethod,
+          status: 'Menunggu Pembayaran',
+          verified: false,
+          reference: `${paymentMethod.toUpperCase()}-${shortCode}`,
+          mode: 'manual_fallback',
+          redirectUrl: null,
+        };
       }
 
       const order = await createOrder({
@@ -227,12 +269,21 @@ export function CheckoutPage({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ invoiceCode: createdOrder.invoiceCode }),
       });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Simulasi webhook server tidak tersedia di hosting statis. Silakan konfirmasi pembayaran melalui WhatsApp Admin.'
+        );
+      }
       const data = (await res.json()) as PaymentSessionResponse & { error?: string };
       if (!res.ok) throw new Error(data.error || 'Verifikasi webhook gagal.');
 
       // Poll authoritative server status endpoint
       const statusRes = await fetch(`/api/payments/status/${createdOrder.invoiceCode}`);
-      const statusData = (await statusRes.json()) as PaymentSessionResponse;
+      const statusType = (statusRes.headers.get('content-type') || '').toLowerCase();
+      const statusData = statusType.includes('application/json')
+        ? ((await statusRes.json()) as PaymentSessionResponse)
+        : data;
       setPaymentSession(statusData);
 
       // If current user is admin, also update Firestore order status immediately
@@ -475,6 +526,92 @@ export function CheckoutPage({
                       <div className="p-4 bg-white border border-slate-200 rounded-lg text-sm text-slate-600">
                         Hubungi Admin melalui WhatsApp di bawah untuk mendapatkan nomor rekening
                         tujuan transfer.
+                      </div>
+                    )}
+                  </>
+                ) : paymentSession.mode === 'manual_fallback' ? (
+                  <>
+                    <h2 className="font-display text-base font-bold text-slate-900">
+                      Pesanan Tercatat &mdash; Selesaikan Pembayaran
+                    </h2>
+                    <p className="text-sm text-slate-600">
+                      Payment gateway otomatis ({paymentSession.gateway.toUpperCase()}) belum aktif
+                      di server ini. Pesanan Anda sudah berhasil disimpan dengan nomor invoice{' '}
+                      <strong className="font-mono text-slate-900">
+                        {createdOrder.invoiceCode}
+                      </strong>
+                      . Silakan selesaikan pembayaran via QRIS / Transfer Bank di bawah atau klik{' '}
+                      <strong>Konfirmasi via WhatsApp</strong> agar admin segera mengirimkan tautan
+                      pembayaran.
+                    </p>
+                    {siteSettings.bankAccounts.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {siteSettings.bankAccounts.map((acc) => {
+                          const isCopied = copiedAccount === acc.accountNumber;
+                          return (
+                            <div
+                              key={`${acc.bankName}-${acc.accountNumber}`}
+                              className="p-3.5 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3"
+                            >
+                              <div>
+                                <div className="text-xs font-semibold text-blue-700">
+                                  {acc.bankName}
+                                </div>
+                                <div className="font-mono text-base font-bold text-slate-900 mt-0.5">
+                                  {acc.accountNumber}
+                                </div>
+                                <div className="text-xs text-slate-500">
+                                  a.n. {acc.accountHolder}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  void navigator.clipboard?.writeText(acc.accountNumber);
+                                  setCopiedAccount(acc.accountNumber);
+                                  setTimeout(() => setCopiedAccount(null), 2000);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md shrink-0"
+                              >
+                                {isCopied ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                    <span>Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3.5 w-3.5" />
+                                    <span>Salin</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {siteSettings.qrisImageUrl && (
+                      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                        <img
+                          src={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
+                          alt={`Kode QRIS ${siteSettings.qrisMerchantName || siteSettings.brandName}`}
+                          referrerPolicy="no-referrer"
+                          className="w-36 h-36 object-contain border border-slate-200 rounded-lg p-1.5"
+                        />
+                        <div className="text-xs text-slate-600 space-y-1">
+                          <div className="font-bold text-sm text-slate-900">
+                            Scan QRIS &middot; {siteSettings.qrisMerchantName || siteSettings.brandName}
+                          </div>
+                          {siteSettings.qrisNmid && (
+                            <div className="font-mono text-slate-500">
+                              NMID: {siteSettings.qrisNmid}
+                            </div>
+                          )}
+                          <p>
+                            Setelah transfer atau scan QRIS, kirim bukti pembayaran melalui tombol
+                            WhatsApp di bawah.
+                          </p>
+                        </div>
                       </div>
                     )}
                   </>
