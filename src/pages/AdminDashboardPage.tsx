@@ -132,6 +132,7 @@ export function AdminDashboardPage({
 
   const [uploadingKind, setUploadingKind] = useState<UploadImageKind | null>(null);
   const [downloadingSource, setDownloadingSource] = useState(false);
+  const [qrisPreviewFailed, setQrisPreviewFailed] = useState(false);
 
   const handleDownloadSourceCode = async () => {
     if (!user) return;
@@ -201,6 +202,12 @@ export function AdminDashboardPage({
           dataBase64: compressed.dataUrl,
         }),
       });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Upload file langsung hanya aktif di preview AI Studio (tidak di hosting statis Vercel). Unggah lewat preview lalu deploy ulang, atau tempel URL gambar https:// di kolom di samping.'
+        );
+      }
       const rawText = await res.text();
       let data: { url?: string; error?: string } = {};
       try {
@@ -437,6 +444,10 @@ export function AdminDashboardPage({
   useEffect(() => {
     setSettingsDraft(siteSettings);
   }, [siteSettings]);
+
+  useEffect(() => {
+    setQrisPreviewFailed(false);
+  }, [settingsDraft.qrisImageUrl]);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1907,13 +1918,23 @@ export function AdminDashboardPage({
                     </p>
                   </div>
                   {settingsDraft.qrisImageUrl && (
-                    <div className="bg-white border border-slate-200 rounded-lg p-1.5">
-                      <img
-                        src={sanitizeHttpUrl(settingsDraft.qrisImageUrl)}
-                        alt="Preview QRIS DIGIRA"
-                        className="h-16 w-16 object-contain"
-                      />
-                    </div>
+                    qrisPreviewFailed ? (
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-[11px] text-amber-900 max-w-[240px]">
+                        Gambar belum tersedia di server ini. Deploy ulang ke Vercel setelah upload
+                        di preview, atau gunakan URL publik <span className="font-mono">https://</span>.
+                      </div>
+                    ) : (
+                      <div className="bg-white border border-slate-200 rounded-lg p-1.5">
+                        <img
+                          key={settingsDraft.qrisImageUrl}
+                          src={sanitizeHttpUrl(settingsDraft.qrisImageUrl)}
+                          alt="Preview QRIS DIGIRA"
+                          referrerPolicy="no-referrer"
+                          onError={() => setQrisPreviewFailed(true)}
+                          className="h-16 w-16 object-contain"
+                        />
+                      </div>
+                    )
                   )}
                 </div>
 
