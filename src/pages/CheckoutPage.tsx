@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDigiraData } from '../context/DigiraDataContext';
 import { formatRupiah, generateInvoiceCode, sanitizeHttpUrl } from '../lib/firebase';
+import { resolveQrisImageUrl } from '../lib/qrisAsset';
 import type { Order, PaymentMethod } from '../types/digira';
 import { SeoHead } from '../components/SeoHead';
 
@@ -110,10 +111,11 @@ export function CheckoutPage({
   );
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
   const [qrisImgFailed, setQrisImgFailed] = useState(false);
+  const qrisSrc = resolveQrisImageUrl(siteSettings.qrisImageUrl);
 
   useEffect(() => {
     setQrisImgFailed(false);
-  }, [siteSettings.qrisImageUrl]);
+  }, [qrisSrc]);
 
   useEffect(() => {
     const enabledMap: Record<PaymentMethod, boolean> = {
@@ -428,11 +430,11 @@ export function CheckoutPage({
                       </div>
                     </div>
 
-                    {siteSettings.qrisImageUrl && !qrisImgFailed ? (
+                    {qrisSrc && !qrisImgFailed ? (
                       <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
                         <div className="p-3 bg-white border border-slate-200 rounded-xl shrink-0">
                           <img
-                            src={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
+                            src={qrisSrc}
                             alt={`Kode QRIS ${siteSettings.qrisMerchantName || siteSettings.brandName}`}
                             referrerPolicy="no-referrer"
                             onError={() => setQrisImgFailed(true)}
@@ -457,8 +459,8 @@ export function CheckoutPage({
                             segera diproses oleh tim admin.
                           </p>
                           <a
-                            href={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
-                            download={`qris-${createdOrder.invoiceCode}.png`}
+                            href={qrisSrc}
+                            download={`qris-${createdOrder.invoiceCode}.webp`}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg"
                           >
                             <Download className="h-3.5 w-3.5" />
@@ -596,10 +598,10 @@ export function CheckoutPage({
                         })}
                       </div>
                     )}
-                    {siteSettings.qrisImageUrl && !qrisImgFailed && (
+                    {qrisSrc && !qrisImgFailed && (
                       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
                         <img
-                          src={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
+                          src={qrisSrc}
                           alt={`Kode QRIS ${siteSettings.qrisMerchantName || siteSettings.brandName}`}
                           referrerPolicy="no-referrer"
                           onError={() => setQrisImgFailed(true)}
@@ -977,11 +979,11 @@ export function CheckoutPage({
 
                   {paymentMethod === 'qris' && (
                     <div className="px-4 pb-4 pt-1">
-                      {siteSettings.qrisImageUrl && !qrisImgFailed ? (
+                      {qrisSrc && !qrisImgFailed ? (
                         <div className="bg-white border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
                           <div className="p-2 bg-white border border-slate-200 rounded-lg shrink-0">
                             <img
-                              src={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
+                              src={qrisSrc}
                               alt={`Kode QRIS ${siteSettings.qrisMerchantName || siteSettings.brandName}`}
                               referrerPolicy="no-referrer"
                               onError={() => setQrisImgFailed(true)}
@@ -1009,8 +1011,8 @@ export function CheckoutPage({
                               membuat invoice &amp; konfirmasi via WhatsApp.
                             </p>
                             <a
-                              href={sanitizeHttpUrl(siteSettings.qrisImageUrl)}
-                              download={`qris-${invoicePreview}.png`}
+                              href={qrisSrc}
+                              download={`qris-${invoicePreview}.webp`}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg"
                             >
                               <Download className="h-3.5 w-3.5" />

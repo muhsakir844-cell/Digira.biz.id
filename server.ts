@@ -334,6 +334,7 @@ async function startServer() {
       'security_spec.md',
       'server.ts',
       'tsconfig.json',
+      'vercel.json',
       'vite.config.ts',
     ];
     const sourceDirs = ['src', 'public'];

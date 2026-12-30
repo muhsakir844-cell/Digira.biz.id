@@ -26,6 +26,7 @@ import {
   formatFileSize,
   type UploadImageKind,
 } from '../lib/imageCompression';
+import { resolveQrisImageUrl } from '../lib/qrisAsset';
 import type {
   Article,
   FaqItem,
@@ -1927,7 +1928,7 @@ export function AdminDashboardPage({
                       <div className="bg-white border border-slate-200 rounded-lg p-1.5">
                         <img
                           key={settingsDraft.qrisImageUrl}
-                          src={sanitizeHttpUrl(settingsDraft.qrisImageUrl)}
+                          src={resolveQrisImageUrl(settingsDraft.qrisImageUrl)}
                           alt="Preview QRIS DIGIRA"
                           referrerPolicy="no-referrer"
                           onError={() => setQrisPreviewFailed(true)}
