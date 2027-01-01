@@ -17,6 +17,7 @@ import { formatTimestamp, sanitizeHttpUrl } from '../lib/firebase';
 import type { Article } from '../types/digira';
 import { OwnerProfileCard } from '../components/OwnerProfileCard';
 import { SeoHead } from '../components/SeoHead';
+import { SocialLinks } from '../components/SocialLinks';
 
 interface PageProps {
   onNavigate: (path: string) => void;
@@ -430,6 +431,16 @@ export function ContactPage({ onNavigate: _onNavigate }: PageProps) {
                   </div>
                 </div>
               </div>
+
+              {(siteSettings.tiktok ||
+                siteSettings.instagram ||
+                siteSettings.facebook ||
+                siteSettings.youtube) && (
+                <div className="pt-4 border-t border-white/15">
+                  <div className="text-xs text-blue-200 mb-2.5">Ikuti Kami</div>
+                  <SocialLinks settings={siteSettings} variant="card" />
+                </div>
+              )}
 
               <a
                 href={`https://wa.me/${siteSettings.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Halo DIGIRA, saya ingin konsultasi pembuatan website.')}`}

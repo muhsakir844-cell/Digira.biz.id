@@ -1,8 +1,8 @@
 import React from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { useDigiraData } from '../context/DigiraDataContext';
-import { sanitizeHttpUrl } from '../lib/firebase';
 import { BrandMark } from './BrandMark';
+import { SocialLinks } from './SocialLinks';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -144,32 +144,16 @@ export function Footer({ onNavigate }: FooterProps) {
                 <span>{siteSettings.address}</span>
               </li>
             </ul>
-            <div className="mt-5 flex items-center gap-4 text-xs text-blue-200/80">
-              {siteSettings.instagram && (
-                <a
-                  href={sanitizeHttpUrl(siteSettings.instagram)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  Instagram
-                </a>
-              )}
-              {siteSettings.linkedin && (
-                <a
-                  href={sanitizeHttpUrl(siteSettings.linkedin)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  LinkedIn
-                </a>
-              )}
+            <div className="mt-5 space-y-3">
+              <div>
+                <p className="text-[11px] font-medium text-blue-200/80 mb-2">Ikuti Media Sosial</p>
+                <SocialLinks settings={siteSettings} variant="footer" />
+              </div>
               <a
                 href="/sitemap.xml"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors"
+                className="inline-block text-xs text-blue-200/80 hover:text-white transition-colors"
               >
                 Sitemap XML
               </a>

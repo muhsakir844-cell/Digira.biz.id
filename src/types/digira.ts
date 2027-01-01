@@ -112,6 +112,8 @@ export interface SiteSettings {
   instagram: string;
   linkedin: string;
   facebook: string;
+  tiktok?: string;
+  youtube?: string;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;

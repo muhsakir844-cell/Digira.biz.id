@@ -452,8 +452,13 @@ export function AdminDashboardPage({
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    await saveSiteSettings(settingsDraft);
-    showToast('Pengaturan website DIGIRA disimpan.');
+    try {
+      await saveSiteSettings(settingsDraft);
+      showToast('Pengaturan website DIGIRA disimpan.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.';
+      showToast(`Gagal menyimpan pengaturan: ${msg}`);
+    }
   };
 
   // Content CMS States
@@ -1532,6 +1537,79 @@ export function AdminDashboardPage({
                   }
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-200 space-y-4">
+              <div>
+                <h2 className="font-display text-base font-bold text-slate-900">
+                  Media Sosial Resmi
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Tautan ini tampil sebagai ikon di Footer dan halaman Kontak. Kosongkan jika ingin menyembunyikan salah satu platform.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    TikTok URL
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={240}
+                    placeholder="https://tiktok.com/@digira.id"
+                    value={settingsDraft.tiktok || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, tiktok: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Instagram URL
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={240}
+                    placeholder="https://instagram.com/digira.id"
+                    value={settingsDraft.instagram || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, instagram: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Facebook URL
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={240}
+                    placeholder="https://facebook.com/digira.id"
+                    value={settingsDraft.facebook || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, facebook: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    YouTube URL
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={240}
+                    placeholder="https://youtube.com/@digiraid"
+                    value={settingsDraft.youtube || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, youtube: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  />
+                </div>
               </div>
             </div>
 

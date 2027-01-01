@@ -73,6 +73,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagram: 'https://instagram.com/digira.id',
   linkedin: 'https://linkedin.com/company/digira-id',
   facebook: 'https://facebook.com/digira.id',
+  tiktok: 'https://tiktok.com/@digira.id',
+  youtube: 'https://youtube.com/@digiraid',
   seoTitle: 'DIGIRA — Jasa Pembuatan Website Sekolah, Madrasah, Desa & Bisnis',
   seoDescription:
     'Platform resmi DIGIRA (digira.biz.id) untuk jasa pembuatan website sekolah, madrasah, desa, company profile, dan sistem informasi digital profesional.',

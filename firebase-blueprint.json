@@ -139,6 +139,8 @@
         "instagram": { "type": "string", "maxLength": 240 },
         "linkedin": { "type": "string", "maxLength": 240 },
         "facebook": { "type": "string", "maxLength": 240 },
+        "tiktok": { "type": "string", "maxLength": 240 },
+        "youtube": { "type": "string", "maxLength": 240 },
         "seoTitle": { "type": "string", "maxLength": 160 },
         "seoDescription": { "type": "string", "maxLength": 320 },
         "seoKeywords": { "type": "string", "maxLength": 320 },
