@@ -144,19 +144,9 @@ export function Footer({ onNavigate }: FooterProps) {
                 <span>{siteSettings.address}</span>
               </li>
             </ul>
-            <div className="mt-5 space-y-3">
-              <div>
-                <p className="text-[11px] font-medium text-blue-200/80 mb-2">Ikuti Media Sosial</p>
-                <SocialLinks settings={siteSettings} variant="footer" />
-              </div>
-              <a
-                href="/sitemap.xml"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block text-xs text-blue-200/80 hover:text-white transition-colors"
-              >
-                Sitemap XML
-              </a>
+            <div className="mt-5">
+              <p className="text-[11px] font-medium text-blue-200/80 mb-2">Ikuti Media Sosial</p>
+              <SocialLinks settings={siteSettings} variant="footer" />
             </div>
           </div>
         </div>
@@ -175,9 +165,6 @@ export function Footer({ onNavigate }: FooterProps) {
             </a>
             <a href="/kontak" onClick={(e) => handleLink(e, '/kontak')} className="hover:text-white transition-colors">
               Konsultasi
-            </a>
-            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
-              Robots.txt
             </a>
           </div>
         </div>
